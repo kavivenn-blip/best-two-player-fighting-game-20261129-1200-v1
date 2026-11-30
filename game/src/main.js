@@ -134,6 +134,7 @@ function endRound(winner) {
   g.phase = 'roundEnd';
   g.phaseT = 0;
   g.projectiles = [];
+  g.tie = winner == null;
   if (winner) {
     winner.roundsWon++;
     const loser = winner === p1 ? p2 : p1;
@@ -159,7 +160,7 @@ function nextAfterRound() {
     g.announce = null;
     setStatus(`${champ.def.name} wins the match ${champ.roundsWon} rounds to ${g.fighters.find((f) => f !== champ).roundsWon}. Press R for a rematch.`);
   } else {
-    g.round++;
+    if (!g.tie) g.round++; // a won round advances the count; a tied round is replayed
     resetRound();
     g.phase = 'intro';
     g.phaseT = 0;
@@ -399,35 +400,44 @@ function render() {
   }
   const t = g.shotMode ? 0 : g.frame;
   drawStage(ctx, t);
-  for (const f of g.fighters) drawRangeArc(ctx, f);
-  for (const p of g.projectiles) {
-    ctx.save();
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = p.owner.def.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r + 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  if (g.phase !== 'menu') {
+    for (const f of g.fighters) {
+      const proj = g.projectiles.find((p) => p.owner === f);
+      drawRangeArc(ctx, f, proj ? proj.x : null);
+    }
   }
-  for (const f of g.fighters) drawFighter(ctx, f);
-  for (const p of g.particles) {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life / 20);
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x - p.vx * 2, p.y - p.vy * 2);
-    ctx.stroke();
-    ctx.restore();
+  // In the menu the fighters stay off-screen: the title text must never sit
+  // on a fighter's head (P2-2). The arena (lanterns, kiosks, crowd) stays.
+  if (g.phase !== 'menu') {
+    for (const p of g.projectiles) {
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = p.owner.def.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const f of g.fighters) drawFighter(ctx, f);
+    for (const p of g.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / 20);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 2, p.y - p.vy * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   if (g.phase !== 'menu') {
     drawHUD(ctx, g);

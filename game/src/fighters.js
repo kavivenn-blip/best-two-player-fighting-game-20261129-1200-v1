@@ -48,15 +48,21 @@ function rrect(ctx, x, y, w, h, r, color) {
 export function drawFighter(ctx, f) {
   const d = f.def;
   const pose = f.ko ? 'ko' : f.state === 'attack' ? f.attack : f.state;
+
+  // Ground shadow, drawn at the floor (not at the fighter): when the fighter
+  // jumps, the shadow stays on the ground and shrinks/fades with height.
+  const height = Math.max(0, GROUND_Y - f.y);
+  const shScale = Math.max(0.45, 1 - height / 450);
+  ctx.save();
+  ctx.fillStyle = `rgba(0,0,0,${(0.18 * shScale).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(f.x, GROUND_Y + 2, 58 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.scale(f.facing, 1);
-
-  // Ground shadow.
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 2, 58, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
 
   if (pose === 'ko') {
     drawKo(ctx, d);
@@ -202,38 +208,51 @@ function drawStar(ctx, x, y, r, color) {
   ctx.fill();
 }
 
-/** The range arc: the signature device. Drawn on the floor while a move is active. */
-export function drawRangeArc(ctx, f) {
+/** The range arc: the signature device. Drawn on the floor while a move is active.
+ * `projX` is the x of this fighter's live projectile, or null. For a special the
+ * arc shows during startup (full range) and while the bolt flies (owner -> bolt). */
+export function drawRangeArc(ctx, f, projX = null) {
   if (f.state !== 'attack' || !f.attack) return;
   const mv = moveOf(f.def, f.attack);
-  if (!mv.arc) return; // special shows its projectile, not an arc
+  if (f.attack === 'special') {
+    if (f.attackT < mv.startup) {
+      drawBar(ctx, f, mv.range + 44, f.def.color);
+    } else if (projX !== null) {
+      const len = Math.min(mv.range + 44, Math.abs(projX - f.x));
+      drawBar(ctx, f, len, f.def.color);
+    }
+    return;
+  }
+  if (!mv.arc) return; // no arc for other moves without one
   const activeStart = mv.startup;
   const activeEnd = mv.startup + mv.active;
   if (f.attackT < activeStart || f.attackT > activeEnd) return;
-  const cx = f.x;
+  drawBar(ctx, f, mv.range + 44, mv.arc);
+}
+
+/** One floor bar: glow pass (wide, faint) then core (narrow, bright). */
+function drawBar(ctx, f, len, color) {
   const cy = GROUND_Y + 10;
   const dir = f.facing;
-  const x0 = cx + dir * 24;
-  const x1 = cx + dir * (mv.range + 44);
+  const x0 = f.x + dir * 24;
+  const x1 = f.x + dir * len;
   ctx.save();
-  // Glow pass first (wide, faint), then the core bar (narrow, bright) — the
-  // signature device must read at a glance, even at 390px.
-  ctx.strokeStyle = mv.arc;
+  ctx.strokeStyle = color;
   ctx.lineCap = 'round';
   ctx.globalAlpha = 0.3;
-  ctx.lineWidth = 13;
+  ctx.lineWidth = 18;
   ctx.beginPath();
   ctx.moveTo(x0, cy);
   ctx.lineTo(x1, cy);
   ctx.stroke();
   ctx.globalAlpha = 0.95;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.moveTo(x0, cy);
   ctx.lineTo(x1, cy);
   ctx.stroke();
   ctx.globalAlpha = 1;
   // Tick at the far end: the reach limit.
-  circle(ctx, x1, cy, 6, mv.arc);
+  circle(ctx, x1, cy, 6, color);
   ctx.restore();
 }
