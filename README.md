@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/kavivenn-blip/best-two-player-fighting-game-20261129-1200-v1/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 [![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/kavivenn-blip/best-two-player-fighting-game-20261129-1200-v1/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 
-**Saltwind Spar** — a two-player fighting game at the blue-hour fish market. Mara (orange, quick) versus Jaka (teal, heavy) in a best-of-three rounds bout: two fighters on one screen, health bars, six moves with different ranges, and a round that ends with a winner. Every move shows its reach as a glowing **Range Arc** on the market floor, and the special meter is a real decision — spend it now, or hold it and let the other fighter sweat.
+**Saltwind Spar** — a two-player fighting game at the blue-hour fish market. Mara (orange, quick) versus Jaka (teal, heavy) in a best-of-three rounds bout: two fighters on one screen, health bars, three moves with different ranges, and a round that ends with a winner. Every move shows its reach as a glowing **Range Arc** on the market floor, and the special meter is a real decision — spend it now, or hold it and let the other fighter sweat.
 
 ## Run it
 

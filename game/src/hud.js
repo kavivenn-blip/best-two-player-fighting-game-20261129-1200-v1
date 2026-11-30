@@ -108,7 +108,7 @@ export function drawMenu(ctx) {
   ctx.fillStyle = 'rgba(16,24,46,0.55)';
   ctx.fillRect(0, 0, 1280, 720);
   text(ctx, 'SALTWIND SPAR', 640, 190, 84, GOLD, 'center', 900);
-  text(ctx, 'Two fighters. Six moves. Best of three rounds.', 640, 260, 26, CREAM, 'center');
+  text(ctx, 'Two fighters. Three moves. Best of three rounds.', 640, 260, 26, CREAM, 'center');
   text(ctx, 'MARA  vs  JAKA', 640, 320, 34, '#FFFFFF', 'center');
   text(ctx, 'ENTER — 2 players      1 — vs CPU', 640, 400, 26, GOLD, 'center');
   text(ctx, 'P1: A/D move · W jump · S block · F jab · G kick · H special', 640, 470, 20, CREAM, 'center');

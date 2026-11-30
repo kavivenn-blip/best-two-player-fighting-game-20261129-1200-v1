@@ -1,5 +1,5 @@
 // main.js — Saltwind Spar: bootstrap, fixed-timestep loop, combat engine, staging.
-// Two fighters, six moves, best of three rounds, 60-second timer. Local 2-player
+// Two fighters, three moves, best of three rounds, 60-second timer. Local 2-player
 // (keyboard) or solo vs CPU. `?shot=1|2|3|4|menu&seed=N` stages one exact frame
 // for screenshots: no loop, no randomness, no animation — the same URL always
 // draws the same pixels.
@@ -129,7 +129,7 @@ function setStatus(s) {
   if (statusEl) statusEl.textContent = s;
 }
 
-function endRound(winner) {
+function endRound(winner, how = 'ko') {
   const [p1, p2] = g.fighters;
   g.phase = 'roundEnd';
   g.phaseT = 0;
@@ -138,11 +138,18 @@ function endRound(winner) {
   if (winner) {
     winner.roundsWon++;
     const loser = winner === p1 ? p2 : p1;
-    loser.ko = true;
-    loser.state = 'ko';
-    setAnnounce('K.O.', `${winner.def.name} takes the round`, true);
-    setStatus(`${winner.def.name} wins round ${g.round} by knockout.`);
-    sfx.ko();
+    if (how === 'ko') {
+      // Knockout: the loser goes down with stars; a timeout win leaves the
+      // loser standing (a timeout is not a knockout — label it honestly).
+      loser.ko = true;
+      loser.state = 'ko';
+      setAnnounce('K.O.', `${winner.def.name} takes the round`, true);
+      setStatus(`${winner.def.name} wins round ${g.round} by knockout.`);
+      sfx.ko();
+    } else {
+      setAnnounce('TIME UP', `${winner.def.name} takes the round`, true);
+      setStatus(`${winner.def.name} wins round ${g.round} on health.`);
+    }
   } else {
     setAnnounce('TIME UP', 'No winner — the round is replayed', true);
     setStatus('Time up. The round is replayed.');
@@ -384,8 +391,8 @@ function update() {
   if (g.timer <= 0) {
     // Timeout: the healthier fighter takes the round; a tie replays it.
     const [a, b] = g.fighters;
-    if (a.hp === b.hp) endRound(null);
-    else endRound(a.hp > b.hp ? a : b);
+    if (a.hp === b.hp) endRound(null, 'time');
+    else endRound(a.hp > b.hp ? a : b, 'time');
   }
 }
 
