@@ -370,11 +370,11 @@ function update() {
     f.x = Math.max(ARENA.left, Math.min(ARENA.right, f.x));
     f.vx *= 0.6; // friction / pushback decay
   }
-  if (Math.abs(p1.x - p2.x) < 56 && !p1.ko && !p2.ko) {
+  if (Math.abs(p1.x - p2.x) < 84 && !p1.ko && !p2.ko) {
     const mid = (p1.x + p2.x) / 2;
     const dir = p1.x < p2.x ? -1 : 1;
-    p1.x = mid + dir * 28;
-    p2.x = mid - dir * 28;
+    p1.x = mid + dir * 42;
+    p2.x = mid - dir * 42;
   }
 
   updateProjectiles();
@@ -499,6 +499,10 @@ function stageShot(n) {
 }
 
 // ---- boot ------------------------------------------------------------------
+
+// Debug hook for automated playtesting (read-only state handle; no effect on
+// gameplay, rendering or determinism): window.__saltwind = the game object.
+window.__saltwind = g;
 
 if (shot === 'menu') {
   g.phase = 'menu';

@@ -123,8 +123,10 @@ export function drawMatchEnd(ctx, g) {
   ctx.save();
   ctx.fillStyle = 'rgba(16,24,46,0.45)';
   ctx.fillRect(0, 0, 1280, 720);
-  text(ctx, `${w.def.name} WINS`, 640, 260, 84, GOLD, 'center', 900);
-  text(ctx, `Rounds ${Math.max(w.roundsWon, 1)} – ${g.fighters.find((f) => !f.win).roundsWon}`, 640, 330, 28, CREAM, 'center');
-  text(ctx, 'Press R for a rematch', 640, 400, 24, '#FFFFFF', 'center');
+  // Text block sits above the fighters' heads (heads start ~y=285) so the
+  // winner is never covered by her own victory line (L4 QC).
+  text(ctx, `${w.def.name} WINS`, 640, 150, 84, GOLD, 'center', 900);
+  text(ctx, `Rounds ${Math.max(w.roundsWon, 1)} – ${g.fighters.find((f) => !f.win).roundsWon}`, 640, 215, 28, CREAM, 'center');
+  text(ctx, 'Press R for a rematch', 640, 260, 24, '#FFFFFF', 'center');
   ctx.restore();
 }
