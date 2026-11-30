@@ -45,6 +45,19 @@ export function drawStage(ctx, t) {
     ctx.arc(sx, sy, sr, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Seagulls in the upper sky (L4 repair P2-2: the top third was empty).
+  // Fixed positions, clear of the HUD (ends y 125) and of the combo/BLOCK
+  // labels (x 140-235 and x 1060-1135, y 150-210).
+  ctx.strokeStyle = 'rgba(10,18,40,0.85)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const [bx, by, bs] of [[300, 175, 1], [950, 150, 0.8], [700, 215, 0.7]]) {
+    ctx.beginPath();
+    ctx.moveTo(bx - 14 * bs, by);
+    ctx.quadraticCurveTo(bx - 5 * bs, by - 8 * bs, bx, by);
+    ctx.quadraticCurveTo(bx + 5 * bs, by - 8 * bs, bx + 14 * bs, by);
+    ctx.stroke();
+  }
 
   // Lanterns: gold orbs on strings, swaying gently.
   for (const L of LANTERNS) {
